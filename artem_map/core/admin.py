@@ -1,5 +1,7 @@
 from django.contrib import admin
 from django.utils.html import format_html
+from ckeditor.fields import RichTextField
+from ckeditor.widgets import CKEditorWidget
 from .models import Place, Image
 
 
@@ -22,3 +24,6 @@ class PlaceAdmin(admin.ModelAdmin):
     search_fields = ('title',)
     inlines = [ImageInline]
     exclude = ('id',)
+    formfield_overrides = {
+        RichTextField: {'widget': CKEditorWidget()},
+    }

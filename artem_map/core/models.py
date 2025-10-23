@@ -1,10 +1,11 @@
 from django.db import models
+from ckeditor.fields import RichTextField
 
 
 class Place(models.Model):
     title = models.CharField(max_length=200, verbose_name='Название')
     short_description = models.TextField(verbose_name='Краткое описание', blank=True)
-    long_description = models.TextField(verbose_name='Подробное описание', blank=True)
+    long_description = RichTextField(verbose_name='Подробное описание', blank=True)
     coordinates = models.CharField(max_length=100, verbose_name='Координаты', blank=True, help_text='Формат: "широта, долгота"')
 
     def __str__(self):
