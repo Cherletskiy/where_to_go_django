@@ -1,3 +1,4 @@
+from django.db.models import Prefetch
 from django.shortcuts import get_object_or_404
 from django.views.static import serve
 from django.conf import settings
@@ -65,9 +66,14 @@ def places_geojson(request: HttpRequest) -> JsonResponse:
 
 def place_details(request: HttpRequest, place_id: int) -> JsonResponse:
     """Возвращает подробную информацию о месте по id"""
-    place = get_object_or_404(Place, id=place_id)
+    place = get_object_or_404(
+        Place.objects.prefetch_related(
+            Prefetch('images', queryset=Image.objects.order_by('order'))
+        ),
+        id=place_id
+    )
 
-    images_urls = list(place.images.order_by('order').values_list('image', flat=True))
+    images_urls = [image.image.name for image in place.images.all()]
 
     details = {
         "title": place.title,
