@@ -1,23 +1,50 @@
+from django.shortcuts import get_object_or_404
 from django.views.static import serve
 from django.conf import settings
-from django.http import JsonResponse, Http404
-from core.models import Place
+from django.http import JsonResponse, HttpRequest
+from django.core.cache import cache
+from django.db.models.signals import post_save, post_delete
+from django.dispatch import receiver
+from core.models import Place, Image
 
 
-def home(request):
+@receiver([post_save, post_delete], sender=Place)
+@receiver([post_save, post_delete], sender=Image)
+def clear_places_cache(sender, **kwargs):
+    """Очищает кэш при изменении данных"""
+    cache.delete('places-geojson')
+
+
+def home(request: HttpRequest):
+    """Главная страница - отдаёт index.html"""
     file_path = 'index.html'
     return serve(request, file_path, document_root=settings.STATICFILES_DIRS[0])
 
 
-def places_geojson(request):
+def places_geojson(request: HttpRequest) -> JsonResponse:
+    """Возвращает GeoJSON с метками на карте.
+    Использует кэш, если его нет - устанавливает на 60 минут"""
+    cache_key = 'places-geojson'
+    cached_data = cache.get(cache_key)
+
+    if cached_data is not None:
+        return JsonResponse(cached_data, json_dumps_params={'ensure_ascii': False})
+
     places = Place.objects.all()
     geojson = {
         "type": "FeatureCollection",
         "features": []
     }
+
     for place in places:
-        coords = [float(coord.strip()) for coord in place.coordinates.split(',')]
-        coordinates = [coords[1], coords[0]]
+        try:
+            coords = [float(coord.strip()) for coord in place.coordinates.split(',')]
+            if len(coords) != 2:
+                raise ValueError("Должно быть 2 координаты")
+            coordinates = [coords[1], coords[0]]
+        except (ValueError, AttributeError) as e:
+            continue
+
         feature = {
             "type": "Feature",
             "geometry": {
@@ -31,18 +58,22 @@ def places_geojson(request):
             }
         }
         geojson["features"].append(feature)
+
+    cache.set(cache_key, geojson, timeout=60*60)
     return JsonResponse(geojson, json_dumps_params={'ensure_ascii': False})
 
 
-def place_details(request, place_id):
-    try:
-        place = Place.objects.get(id=place_id)
-        details = {
-            "title": place.title,
-            "imgs": [image.image.url for image in place.images.all()],
-            "description_short": place.short_description,
-            "description_long": place.long_description
-        }
-        return JsonResponse(details, json_dumps_params={'ensure_ascii': False})
-    except Place.DoesNotExist:
-        raise Http404("Место не найдено")
+def place_details(request: HttpRequest, place_id: int) -> JsonResponse:
+    """Возвращает подробную информацию о месте по id"""
+    place = get_object_or_404(Place, id=place_id)
+
+    images_urls = list(place.images.order_by('order').values_list('image', flat=True))
+
+    details = {
+        "title": place.title,
+        "imgs": [settings.MEDIA_URL + url for url in images_urls],
+        "description_short": place.short_description,
+        "description_long": place.long_description
+    }
+
+    return JsonResponse(details, json_dumps_params={'ensure_ascii': False})
