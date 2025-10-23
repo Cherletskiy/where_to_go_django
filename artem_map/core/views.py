@@ -73,7 +73,7 @@ def place_details(request: HttpRequest, place_id: int) -> JsonResponse:
         id=place_id
     )
 
-    images_urls = [image.image.name for image in place.images.all()]
+    images_urls = [image.image.name for image in place.images.all() if image.image.name]
 
     details = {
         "title": place.title,
