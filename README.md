@@ -6,6 +6,8 @@
 
 Фронтенд, фото и описания взяты из репозитория: https://github.com/devmanorg/where-to-go-frontend/tree/master
 
+Демо: https://cherletskiy.pythonanywhere.com/
+
 ## Описание
 - **Карта:** Использует библиотеку Leaflet для отображения меток на основе GeoJSON.
 - **API:** Предоставляет эндпоинты для получения данных мест и их деталей.
