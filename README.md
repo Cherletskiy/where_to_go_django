@@ -106,6 +106,53 @@ coverage report
 - `media/`: Загруженные фото.
 - `db.sqlite3`: Файл базы данных (SQLite).
 
+## API Documentation
+
+### Эндпоинты
+
+#### `GET /api/places/`
+Возвращает GeoJSON со всеми местами для отображения на карте.
+
+**Response:**
+```json
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point", 
+        "coordinates": [37.62, 55.793676]
+      },
+      "properties": {
+        "title": "Легенды Москвы",
+        "placeId": "1",
+        "detailsUrl": "/api/place/1/"
+      }
+    },
+    ...
+    }
+  ]
+}
+```
+
+#### `GET /api/place/<id>/`
+Возвращает детальную информацию о конкретном месте.
+
+**Response:**
+```json
+{
+  "title": "Легенды Москвы",
+  "imgs": [
+    "/media/places_images/photo1.jpg",
+    "/media/places_images/photo2.jpg",
+    "/media/places_images/photo3.jpg"
+  ],
+  "description_short": "Краткое описание места...",
+  "description_long": "<p>Подробное описание с HTML разметкой...</p>"
+}
+```
+
 ## Примечания
 - Для продакшена настройте `DEBUG=False` и используйте сервер (например, Gunicorn).
 - Рассмотрите переход на PostgreSQL.
