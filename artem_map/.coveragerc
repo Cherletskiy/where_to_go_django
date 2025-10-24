@@ -1,0 +1,25 @@
+[run]
+source = .
+omit =
+    */migrations/*
+    */tests.py
+    */__init__.py
+    manage.py
+    */settings.py
+    */urls.py
+    */wsgi.py
+    */asgi.py
+    .venv/*
+    env/*
+    venv/*
+
+[report]
+exclude_lines =
+    pragma: no cover
+    def __str__
+    def __repr__
+    raise AssertionError
+    raise NotImplementedError
+    if __name__ == .__main__.:
+    if settings.DEBUG
+    if DEBUG
